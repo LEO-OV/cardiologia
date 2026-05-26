@@ -1,78 +1,85 @@
-document.addEventListener("DOMContentLoaded", () => {
-  // --- LÓGICA NAVBAR ---
-  const menuBtn = document.getElementById("menu-btn");
-  const navBar = document.getElementById("navbar");
-  const overlay = document.getElementById("overlay");
+﻿document.addEventListener("DOMContentLoaded", () => {
+  const body = document.body;
+  const navToggle = document.querySelector("[data-nav-toggle]");
+  const navPanel = document.querySelector("[data-nav-panel]");
+  const overlay = document.querySelector("[data-overlay]");
+  const navLinks = document.querySelectorAll(".navbar__links a, .navbar__cta");
+  const year = document.querySelector("[data-current-year]");
 
-  menuBtn.addEventListener("click", () => {
-    menuBtn.classList.toggle("active");
-    navBar.classList.toggle("active");
-    overlay.classList.toggle("active");
-  });
+  const closeMenu = () => {
+    if (!navToggle || !navPanel || !overlay) return;
 
-  window.addEventListener("resize", () => {
-    if (window.innerWidth > 992) {
-      console.log(navBar.classList);
-      console.log(menuBtn.classList);
-      navBar.classList.remove("active");
-      menuBtn.classList.remove("active");
-      overlay.classList.remove("active");
-    }
-  });
+    navToggle.setAttribute("aria-expanded", "false");
+    navToggle.setAttribute("aria-label", "Abrir menú");
+    navPanel.classList.remove("is-open");
+    overlay.hidden = true;
+    body.classList.remove("nav-open");
+  };
 
-  const navLinks = document.querySelectorAll(".navbar__nav--item");
+  const openMenu = () => {
+    if (!navToggle || !navPanel || !overlay) return;
 
-  navLinks.forEach((link) => {
-    link.addEventListener("click", () => {
-      navBar.classList.remove("active");
-      menuBtn.classList.remove("active");
-    });
-  });
+    navToggle.setAttribute("aria-expanded", "true");
+    navToggle.setAttribute("aria-label", "Cerrar menú");
+    navPanel.classList.add("is-open");
+    overlay.hidden = false;
+    body.classList.add("nav-open");
+  };
 
-  // --- LÓGICA CREDENCIALES ---
-  const btnCredenciales = document.querySelector("#btn-credenciales");
-  const containerCredenciales = document.querySelector("#info-credenciales");
-  const closeCredenciales = document.querySelector("#close-credenciales");
-
-  if (btnCredenciales && containerCredenciales) {
-    // Abrir
-    btnCredenciales.addEventListener("click", (e) => {
-      e.preventDefault(); // Evita que el enlace recargue o salte
-      containerCredenciales.classList.toggle("active");
+  if (navToggle && navPanel && overlay) {
+    navToggle.addEventListener("click", () => {
+      const isOpen = navToggle.getAttribute("aria-expanded") === "true";
+      isOpen ? closeMenu() : openMenu();
     });
 
-    // Cerrar con la X
-    if (closeCredenciales) {
-      closeCredenciales.addEventListener("click", () => {
-        containerCredenciales.classList.remove("active");
-      });
-    }
+    overlay.addEventListener("click", closeMenu);
+
+    navLinks.forEach((link) => {
+      link.addEventListener("click", closeMenu);
+    });
+
+    window.addEventListener("keydown", (event) => {
+      if (event.key === "Escape") closeMenu();
+    });
+
+    window.addEventListener("resize", () => {
+      if (window.innerWidth > 900) closeMenu();
+    });
   }
 
-  // --- LÓGICA ACORDEÓN FAQ ---
-  const accordionItems = document.querySelectorAll(".accordion__item");
+  document.querySelectorAll(".faq-item__button").forEach((button) => {
+    button.addEventListener("click", () => {
+      const answerId = button.getAttribute("aria-controls");
+      const answer = answerId ? document.getElementById(answerId) : null;
+      const isExpanded = button.getAttribute("aria-expanded") === "true";
 
-  accordionItems.forEach((item) => {
-    const header = item.querySelector(".accordion__header");
+      if (!answer) return;
 
-    header.addEventListener("click", () => {
-      // Opción: Cerrar los otros items al abrir uno (efecto acordeón estricto)
-      const currentlyActive = document.querySelector(".accordion__item.active");
-      if (currentlyActive && currentlyActive !== item) {
-        currentlyActive.classList.remove("active");
-        currentlyActive.querySelector(".accordion__body").style.maxHeight =
-          null;
-      }
-
-      // Toggle del item actual
-      item.classList.toggle("active");
-
-      const body = item.querySelector(".accordion__body");
-      if (item.classList.contains("active")) {
-        body.style.maxHeight = body.scrollHeight + "px"; // Altura dinámica
-      } else {
-        body.style.maxHeight = null;
-      }
+      button.setAttribute("aria-expanded", String(!isExpanded));
+      answer.hidden = isExpanded;
     });
   });
+
+  const form = document.querySelector("#contact-form");
+  const formMessage = document.querySelector("[data-form-message]");
+
+  if (form && formMessage) {
+    form.addEventListener("submit", (event) => {
+      event.preventDefault();
+
+      if (!form.checkValidity()) {
+        form.reportValidity();
+        formMessage.textContent = "Por favor completa los campos requeridos.";
+        return;
+      }
+
+      form.reset();
+      formMessage.textContent = "Gracias, tu mensaje fue registrado en esta maqueta.";
+    });
+  }
+
+  if (year) {
+    year.textContent = new Date().getFullYear();
+  }
 });
+
